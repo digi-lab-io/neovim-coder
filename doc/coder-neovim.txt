@@ -1,23 +1,21 @@
 *coder-neovim*    Open a Coder workspace from Neovim
 
 Author: Digital Lab Austria GmbH
-License: MIT
-https://github.com/digi-lab-io/coder-neovim
+License: Apache-2.0 (see LICENSE and NOTICE)
+https://github.com/digi-lab-io/orca-neovim
 
 ==============================================================================
-CONTENTS                                                     *coder-contents*
+CONTENTS                                                      *coder-contents*
 
-1. Introduction............................|coder-introduction|
-2. Commands................................|coder-commands|
-3. Session token...........................|coder-token|
-4. SSH host................................|coder-ssh|
-5. CLI signature...........................|coder-signature|
-6. Limits of this version..................|coder-limits|
+1. Start.........................................................|coder-start|
+2. The host.......................................................|coder-host|
+3. Not in this version..........................................|coder-limits|
+4. Signature check...........................................|coder-signature|
 
 ==============================================================================
-1. Introduction                                        *coder-introduction*
+1. Start                                    *coder-start* *coder-introduction*
 
-coder-neovim downloads the Coder CLI that matches your deployment and
+orca-neovim downloads the Coder CLI that matches your deployment and
 registers one SSH host. Commands use the Neovim command line and
 |vim.ui.select|. The plugin does not contact a deployment until you run a
 command.
@@ -25,15 +23,41 @@ command.
 Neovim 0.12 or newer. curl and gpg on PATH. Coder 2.29.0 or newer.
 macOS, Linux, and Windows.
 
+The repository is https://github.com/digi-lab-io/orca-neovim.
+
 >lua
     vim.pack.add({
-      { src = 'https://github.com/digi-lab-io/coder-neovim', version = 'v0.1.0' },
+      { src = 'https://github.com/digi-lab-io/orca-neovim', version = 'v0.1.0' },
     })
 <
 
-==============================================================================
-2. Commands                                                  *coder-commands*
+1. Run :CoderAddDeployment and add the deployment URL, for example
+   https://coder.example.com.
+2. Run :CoderSignIn. It opens {deployment}/cli-auth and asks you to paste
+   the session token. The prompt does not echo.
+3. Start the workspace with :CoderStartWorkspace if it is stopped, then
+   run :CoderRegisterHost. A stopped workspace stays stopped. The command
+   tells you to start it first.
+4. Connect with ssh and the host name the command prints.
 
+Add another URL when you use more than one deployment. Each deployment
+keeps its own session. With more than one saved deployment, a command
+asks you to pick one.
+
+:CoderWorkspaces lists workspaces. :CoderSignOut deletes the saved token
+and that deployment's CLI config directory. The directory is removed when
+the binary is already gone, and when logout fails. :CoderRemoveDeployment
+removes the deployment, its token, its CLI files, and its SSH host block.
+
+                                                                 *coder-token*
+The token is stored at: >
+    stdpath('data')/coder-neovim/tokens/<host>
+<
+The file mode is 0600. Changing the selected deployment clears a token you
+have typed and not saved. The SSH config, logs, and error text leave the
+token out.
+
+                                                              *coder-commands*
                                                          *:CoderAddDeployment*
 :CoderAddDeployment     Add a deployment URL.
 
@@ -60,24 +84,11 @@ macOS, Linux, and Windows.
 :CoderRemoveDeployment  Remove a deployment, its token, its CLI files, and
                         its SSH host block.
 
-With more than one saved deployment, the command asks you to pick one.
-
 ==============================================================================
-3. Session token                                                *coder-token*
+2. The host                                           *coder-host* *coder-ssh*
 
-The token is stored at:
->
-    stdpath('data')/coder-neovim/tokens/<host>
-<
-The file mode is 0600. Changing the selected deployment clears a token you
-have typed and not saved. The SSH config, logs, and error text leave the
-token out.
-
-==============================================================================
-4. SSH host                                                        *coder-ssh*
-
-The host name is one concrete name, for example:
->
+The plugin writes one Host block. The name is one concrete host, for
+example: >
     coder-nvim.dev.coder.com--ada--my-workspace
 <
 It contains no "*", "?", or "!".
@@ -85,33 +96,43 @@ It contains no "*", "?", or "!".
 macOS and Linux write ~/.ssh/config.
 Windows writes %USERPROFILE%\.ssh\config.
 
-ProxyCommand runs the downloaded binary:
->
-    coder ssh --stdio --usage-app=neovim --disable-autostart
+ProxyCommand runs the downloaded binary: >
+    "<binary>" --global-config "<cli-config>" ssh --stdio
+    --usage-app=neovim --disable-autostart
+    --network-info-dir "<network-dir>" --ssh-host-prefix <prefix> %h
 <
-with --global-config, --network-info-dir, and --ssh-host-prefix. Those are
-the same flags as the Coder extension for VS Code, with the app name
-neovim.
+Those are the same flags as the Coder extension for VS Code. The app name
+is neovim.
 
 StrictHostKeyChecking is no, matching that extension, because the session
 goes through the Coder CLI. The block does not contain the session token.
 
-==============================================================================
-5. CLI signature                                              *coder-signature*
-
-The binary lives under stdpath('data')/coder-neovim/bin/<host>/. Before the
-plugin runs it, gpg checks the bytes against the release key shipped in
-keys/coder-release.asc. A version stamp on its own is not proof. A failed
-check deletes that binary and its marker.
-
-gpg runs with its own temporary home directory. A pure-Lua OpenPGP library
-is not included. Neovim waits during the download and the check.
+Connect with ssh and the host name :CoderRegisterHost prints.
 
 ==============================================================================
-6. Limits of this version                                        *coder-limits*
+3. Not in this version                                          *coder-limits*
+
+You can sign in, list workspaces, start a stopped workspace, and register
+one running workspace.
 
 This version does not create a workspace from a template, does not add a
 module to the Coder server, and does not install agent CLIs in the
 workspace.
+
+==============================================================================
+4. Signature check                                           *coder-signature*
+
+The plugin downloads the CLI from your deployment and checks the detached
+signature with gpg against the release key in keys/coder-release.asc
+before it runs the binary. The binary lives under: >
+    stdpath('data')/coder-neovim/bin/<host>/
+<
+A version stamp on its own is not proof. A failed check deletes that
+binary and its marker.
+
+The session token stays in stdpath('data')/coder-neovim/tokens/{host}
+with file mode 0600. The SSH config does not contain it. gpg runs in a
+temporary GnuPG home and leaves your own GnuPG home alone. Neovim waits
+during the download and the check. This project is Apache-2.0.
 
 vim:tw=78:ts=8:ft=help:norl:
