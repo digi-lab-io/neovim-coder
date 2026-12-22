@@ -7,21 +7,22 @@ config, so your own setup stays untouched. Everything here is test-only.
 Pass `--tag v0.2.0` to install the plugin with `vim.pack` instead of using this checkout.
 Pass `--real-ssh-config` to write to your real `~/.ssh/config`.
 
-You need podman (with `podman machine` on macOS), Neovim 0.12 or newer, `curl` and `gpg`,
-and a checkout of [orca-coder](https://github.com/digi-lab-io/orca-coder) next to this one.
+You need podman (with `podman machine` on macOS), Neovim 0.12 or newer, `curl` and `gpg`.
 
 ## 1. Start the Coder stack
 
+From the root of this repo:
+
 ```sh
-cd ../orca-coder/dev/coder-podman
+cd dev/coder-podman
 podman machine start                 # macOS
 podman compose up -d
 podman compose logs -f coder-init    # ~3 min the first time; ends with a token
 ```
 
 This gives a Coder at http://localhost:3000 with the test admin `admin@example.test` /
-`TestOnly-Passw0rd!`, a `docker` template, and a stopped workspace `test`. See that
-folder's README for details.
+`TestOnly-Passw0rd!`, a `docker` template, and a stopped workspace `test`. See
+[dev/coder-podman/README.md](../dev/coder-podman/README.md) for details.
 
 ## 2. Get a session token
 
@@ -34,7 +35,7 @@ Copy the `session_token` value. Or open http://localhost:3000/cli-auth after log
 
 ## 3. Start Neovim with a temp data dir
 
-From the root of this repo:
+From the root of this repo (`cd ../..` if you are still in `dev/coder-podman`):
 
 ```sh
 T=/tmp/nvim-try; mkdir -p $T/config $T/data $T/state $T/cache
@@ -71,10 +72,11 @@ no stop command.
 
 ```sh
 rm -rf /tmp/nvim-try
-cd ../orca-coder/dev/coder-podman && podman compose down
+cd dev/coder-podman && podman compose down
 ```
 
-`down` wipes Coder completely. The dev README also shows how to remove the workspace
+`down` wipes Coder completely, including a stack started from an orca-coder checkout, which uses
+the same compose project. The dev README also shows how to remove the workspace
 containers and volumes that Coder created.
 
 ## Troubleshooting

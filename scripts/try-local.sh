@@ -1,5 +1,5 @@
 #!/bin/sh
-# Try neovim-coder against the throwaway local Coder from orca-coder's dev/coder-podman.
+# Try neovim-coder against the throwaway local Coder in dev/coder-podman.
 # TEST ONLY: the admin login below is the public test account from that README.
 #
 #   scripts/try-local.sh                  # plugin from this checkout, temp SSH config
@@ -47,17 +47,15 @@ fi
 if ! curl -fs -m 5 -o /dev/null "$URL/healthz"; then
   echo "No Coder answers at $URL." >&2
   if [ "$LOCAL" = 1 ]; then
-    echo "Start the local test stack (orca-coder/dev/coder-podman/README.md):" >&2
-    STACK="$ROOT/../orca-coder/dev/coder-podman"
-    if [ -d "$STACK" ]; then STACK=$(cd "$STACK" && pwd); else STACK="<orca-coder>/dev/coder-podman"; fi
-    echo "  cd $STACK && podman compose up -d" >&2
+    echo "Start the local test stack (dev/coder-podman/README.md):" >&2
+    echo "  cd '$ROOT/dev/coder-podman' && podman compose up -d" >&2
     echo "  podman compose logs -f coder-init   # wait for the token line, ~3 min the first time" >&2
   fi
   exit 1
 fi
 
 if [ "$LOCAL" = 1 ]; then
-  # Public test-only credentials from orca-coder/dev/coder-podman/README.md.
+  # Public test-only credentials from dev/coder-podman/README.md.
   TOKEN=$(curl -fsS -m 10 "$URL/api/v2/users/login" -H 'Content-Type: application/json' \
     -d '{"email":"admin@example.test","password":"TestOnly-Passw0rd!"}' |
     sed -n 's/.*"session_token":"\([^"]*\)".*/\1/p')

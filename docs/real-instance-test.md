@@ -5,7 +5,7 @@ Run on 2026-12-22 against Coder **v2.40.2+24dc518**. The Coder server ran locall
 http://localhost:3000, on macOS arm64, NVIM v0.13.0, gpg and curl from the system. All
 credentials are test-only.
 
-Since this run, the `Host` name is short (`coder-test`); `HostName` and the ProxyCommand still use the long `coder-nvim.…` name shown below. To repeat this by hand, see [try-it.md](try-it.md) or run `scripts/try-local.sh`.
+Since this run, the `Host` name is short (`coder-test`); `HostName` and the ProxyCommand still use the long `coder-nvim.…` name shown below. The same stack has since been copied to [`dev/coder-podman`](../dev/coder-podman) in this repo; the run did not use that copy. To repeat this by hand, start the stack from there and see [try-it.md](try-it.md) or run `scripts/try-local.sh`.
 
 ## Install from the tag
 
@@ -67,7 +67,7 @@ for _, c in ipairs(vim.split(os.getenv('RIT_CMDS'), ',')) do
 end
 ```
 
-Run from the repo root:
+Start the stack first ([dev/coder-podman/README.md](../dev/coder-podman/README.md)), then run from the repo root:
 
 ```sh
 T=/tmp/nvim-rit; mkdir -p $T/config $T/data $T/state $T/cache
