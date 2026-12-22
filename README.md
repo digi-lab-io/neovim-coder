@@ -48,6 +48,15 @@ Connect with `ssh` and the host name `:CoderRegisterHost` prints.
 
 The block sets `StrictHostKeyChecking` to `no`, matching the VS Code extension, because the session goes through the Coder CLI.
 
+## Use with OpenIDEA
+
+The host the plugin writes works the same way in [OpenIDEA](https://github.com/l0ng-ai/openidea), with no OpenIDEA plugin. It was tested with OpenIDEA 0.1.62 on macOS using the host orca-coder writes; neovim-coder itself was not tested with it, but its block has the same options and `ProxyCommand` flags apart from `--usage-app=neovim`.
+
+1. **Tools → SSH Configurations**, **+**, Host `coder-<workspace>` (the name `:CoderRegisterHost` prints), Authentication type **OpenSSH config and authentication agent**, **Test Connection**.
+2. **File → Remote Development**, choose that configuration, set **Project directory**, **Open**. The first connection installs `openidea-server` in the workspace.
+
+The workspace must be running: the `ProxyCommand` uses `--disable-autostart`, so start it first with `:CoderStartWorkspace`. Other tools that read `~/.ssh/config`, including `ProxyCommand`, should work the same way (not tested).
+
 ## Not in this version
 
 You can sign in, list workspaces, start a stopped workspace, and register one running workspace.
