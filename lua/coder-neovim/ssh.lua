@@ -57,16 +57,24 @@ function M.proxy_command(input)
   }, ' ')
 end
 
-function M.host_block(input)
-  if not input.host_alias:match(ALIAS) or input.host_alias:find('[%*%?!]') then
+local function check_name(name)
+  if type(name) ~= 'string' or not name:match(ALIAS) or name:find('[%*%?!]') then
     fail('The SSH host name contains a character OpenSSH would treat as a pattern.')
   end
+end
+
+--- `aliases` go on the Host line (what Orca and ssh show). `host_name` is the long
+--- coder-nvim.<deployment>--<owner>--<workspace> name the Coder CLI resolves through %h.
+function M.host_block(input)
+  if #input.aliases == 0 then fail('The SSH host has no name.') end
+  for i = 1, #input.aliases do check_name(input.aliases[i]) end
+  check_name(input.host_name)
   if input.proxy:find('[\r\n%z]') then
     fail('The ProxyCommand contains a newline.')
   end
   local options = {
     ConnectTimeout = '0',
-    HostName = input.host_alias,
+    HostName = input.host_name,
     LogLevel = 'ERROR',
     PermitLocalCommand = 'no',
     ProxyCommand = input.proxy,
@@ -79,7 +87,7 @@ function M.host_block(input)
   local keys = {}
   for key in pairs(options) do keys[#keys + 1] = key end
   table.sort(keys)
-  local lines = { 'Host ' .. input.host_alias }
+  local lines = { 'Host ' .. table.concat(input.aliases, ' ') }
   for i = 1, #keys do
     lines[#lines + 1] = '  ' .. keys[i] .. ' ' .. options[keys[i]]
   end
@@ -156,6 +164,56 @@ function M.remove_prefix(raw, host_prefix)
     end
   end
   return table.concat(kept, '\n'):gsub('\n\n\n+', '\n\n')
+end
+
+--- Host line names of the marked block for host_name, and every other Host name (lowercased).
+function M.host_line_names(raw, host_name)
+  local markers = M.markers(host_name)
+  local own, taken, inside = {}, {}, false
+  for _, line in ipairs(lines_of(raw or '')) do
+    if line == markers.start then inside = true elseif line == markers.finish then inside = false end
+    local rest = line:match('^%s*[Hh][Oo][Ss][Tt]%s+(.+)$')
+    if rest then
+      for name in rest:gmatch('%S+') do
+        if inside then own[#own + 1] = name else taken[name:lower()] = true end
+      end
+    end
+  end
+  return own, taken
+end
+
+--- A short Host name: coder-<workspace>, then coder-<owner>-<workspace>, then with the
+--- deployment added, and the long name only if all of those are taken by other entries.
+--- A block written before short names existed keeps its long name as a second name, so
+--- Orca SSH targets imported under it keep connecting.
+function M.choose_aliases(raw, input)
+  local own, taken = M.host_line_names(raw, input.host_name)
+  local deployment = input.safe_host:gsub('[_:]+', '-'):gsub('%-+$', '')
+  local candidates = {
+    'coder-' .. input.workspace,
+    'coder-' .. input.owner .. '-' .. input.workspace,
+    'coder-' .. input.owner .. '-' .. input.workspace .. '-' .. deployment,
+  }
+  local function candidate(name)
+    for i = 1, #candidates do if candidates[i] == name then return true end end
+    return false
+  end
+  local short, keep_long = nil, false
+  for i = 1, #own do
+    if own[i] == input.host_name then keep_long = true
+    elseif not short and candidate(own[i]) and not taken[own[i]:lower()] then short = own[i] end
+  end
+  if not short then
+    for i = 1, #candidates do
+      if candidates[i]:match(ALIAS) and not taken[candidates[i]:lower()] then
+        short = candidates[i]
+        break
+      end
+    end
+  end
+  if not short then return { input.host_name } end
+  if keep_long then return { short, input.host_name } end
+  return { short }
 end
 
 local function file_mode(path)

@@ -23,8 +23,8 @@ test('writes one concrete host and the VS Code ProxyCommand flags', function()
     network_dir = '/Users/ada/Application Support/Orca/net',
     host_prefix = names.prefix,
   })
-  local block = ssh.host_block({ host_alias = names.alias, proxy = proxy })
-  assert_eq(block:match('^[^\n]+'), 'Host coder-nvim.dev.coder.com--ada--my-workspace')
+  local block = ssh.host_block({ aliases = { 'coder-my-workspace' }, host_name = names.alias, proxy = proxy })
+  assert_eq(block:match('^[^\n]+'), 'Host coder-my-workspace')
   assert_absent(block, '*')
   assert_absent(block, '?')
   assert_absent(block, '!')
@@ -60,7 +60,8 @@ end)
 
 test('uses NUL for known hosts on Windows', function()
   local block = ssh.host_block({
-    host_alias = 'coder-nvim.dev.coder.com--ada--dev',
+    aliases = { 'coder-dev' },
+    host_name = 'coder-nvim.dev.coder.com--ada--dev',
     proxy = '"C:/coder.exe" ssh --stdio %h',
     windows = true,
   })
@@ -72,7 +73,8 @@ test('rejects a host name OpenSSH would treat as a pattern', function()
   local ok = pcall(ssh.host_names, 'dev.coder.com', 'ada', 'bad*name')
   assert_true(not ok)
   ok = pcall(ssh.host_block, {
-    host_alias = 'coder-nvim.dev.coder.com--ada--dev!',
+    aliases = { 'coder-dev!' },
+    host_name = 'coder-nvim.dev.coder.com--ada--dev',
     proxy = 'coder',
   })
   assert_true(not ok)
@@ -137,4 +139,34 @@ end)
 
 test('accepts a hostname with an underscore', function()
   accepts('https://dev_box.example.com', 'https://dev_box.example.com', 'https_dev_box.example.com_')
+end)
+
+local long = 'coder-nvim.http_localhost_3000--ada--dev'
+local input = { host_name = long, owner = 'ada', workspace = 'dev', safe_host = 'http_localhost_3000' }
+local function names(raw) return table.concat(ssh.choose_aliases(raw, input), ' ') end
+
+test('picks coder-<workspace> and widens it only on a collision', function()
+  assert_eq(names(''), 'coder-dev')
+  assert_eq(names('Host coder-dev\n  HostName elsewhere\n'), 'coder-ada-dev')
+  assert_eq(names('Host other CODER-DEV coder-ada-dev\n'), 'coder-ada-dev-http-localhost-3000')
+  assert_eq(names('Host coder-dev coder-ada-dev coder-ada-dev-http-localhost-3000\n'), long)
+end)
+
+test('keeps its own short name, and the long name of an old block, without duplicates', function()
+  local own_short = ssh.upsert('Host coder-dev\n', long, 'Host coder-ada-dev\n  HostName x')
+  assert_eq(names(own_short), 'coder-ada-dev')
+  local old = ssh.upsert('Host kept\n', long, 'Host ' .. long .. '\n  HostName ' .. long)
+  local aliases = ssh.choose_aliases(old, input)
+  assert_eq(table.concat(aliases, ' '), 'coder-dev ' .. long)
+  local block = ssh.host_block({ aliases = aliases, host_name = long, proxy = '"/tmp/coder" ssh --stdio %h' })
+  local once = ssh.upsert(old, long, block)
+  local twice = ssh.upsert(once, long, ssh.host_block({
+    aliases = ssh.choose_aliases(once, input), host_name = long, proxy = '"/tmp/coder" ssh --stdio %h',
+  }))
+  assert_eq(twice, once)
+  local _, starts = twice:gsub('START CODER NVIM', '')
+  assert_eq(starts, 1)
+  assert_find(twice, '\nHost coder-dev ' .. long .. '\n')
+  assert_find(twice, '  HostName ' .. long .. '\n')
+  assert_find(twice, 'Host kept')
 end)

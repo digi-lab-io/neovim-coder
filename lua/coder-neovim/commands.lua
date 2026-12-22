@@ -227,12 +227,18 @@ function M.register()
         network_dir = bin_paths.network_dir,
         host_prefix = names.prefix,
       })
-      local block = ssh.host_block({ host_alias = names.alias, proxy = proxy })
+      local config_path = paths.ssh_config_path()
+      local aliases = ssh.choose_aliases(fs.read(config_path) or '', {
+        host_name = names.alias,
+        owner = workspace.owner,
+        workspace = workspace.name,
+        safe_host = deployment.safe_host,
+      })
+      local block = ssh.host_block({ aliases = aliases, host_name = names.alias, proxy = proxy })
       if block:find(token, 1, true) or proxy:find(token, 1, true) then
         fail('Refusing to write the session token into the SSH config.', token)
         return
       end
-      local config_path = paths.ssh_config_path()
       local wrote, write_err = pcall(ssh.write_host, config_path, names.alias, block)
       token = nil
       if not wrote then
@@ -245,7 +251,7 @@ function M.register()
         fail('Refusing to leave the session token in the SSH config.')
         return
       end
-      notify('Registered ' .. names.alias .. '. Connect with ssh ' .. names.alias .. '.')
+      notify('Registered ' .. aliases[1] .. '. Connect with ssh ' .. aliases[1] .. '.')
     end)
   end)
 end

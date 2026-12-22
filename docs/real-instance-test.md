@@ -5,6 +5,8 @@ Run on 2026-12-22 against Coder **v2.40.2+24dc518**. The Coder server ran locall
 http://localhost:3000, on macOS arm64, NVIM v0.13.0, gpg and curl from the system. All
 credentials are test-only.
 
+Since this run, the `Host` name is short (`coder-test`); `HostName` and the ProxyCommand still use the long `coder-nvim.…` name shown below. To repeat this by hand, see [try-it.md](try-it.md) or run `scripts/try-local.sh`.
+
 ## Install from the tag
 
 `vim.pack.add` at tag **v0.1.0** (rev `5548aa3`) installed cleanly in a clean temp XDG dir,
