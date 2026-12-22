@@ -27,7 +27,7 @@ The repository is https://github.com/digi-lab-io/orca-neovim.
 
 >lua
     vim.pack.add({
-      { src = 'https://github.com/digi-lab-io/orca-neovim', version = 'v0.1.0' },
+      { src = 'https://github.com/digi-lab-io/orca-neovim', version = 'v0.1.1' },
     })
 <
 

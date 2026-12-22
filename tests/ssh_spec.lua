@@ -1,5 +1,7 @@
 local fs = require('coder-neovim.fs')
 local ssh = require('coder-neovim.ssh')
+local store = require('coder-neovim.store')
+local url = require('coder-neovim.url')
 
 local token = 'super-secret-token'
 
@@ -111,4 +113,28 @@ test('replaces one marked block and leaves another deployment alone', function()
     assert_eq(fs.mode(config_path), 420)
     assert_absent(fs.read(config_path), token)
   end)
+end)
+
+local function accepts(raw, origin, safe_host)
+  local parsed = url.parse(raw, false)
+  assert_eq(parsed.origin, origin)
+  assert_eq(parsed.safe_host, safe_host)
+  local names = ssh.host_names(parsed.safe_host, 'ada', 'my-workspace')
+  assert_eq(names.alias, 'coder-nvim.' .. safe_host .. '--ada--my-workspace')
+  with_dir(function(dir)
+    store.add(dir, parsed)
+    assert_eq(store.list(dir)[1].safe_host, safe_host)
+  end)
+end
+
+test('accepts an http deployment URL', function()
+  accepts('http://coder.internal', 'http://coder.internal', 'http_coder.internal_')
+end)
+
+test('accepts a deployment URL with a port', function()
+  accepts('http://localhost:3000', 'http://localhost:3000', 'http_localhost_3000')
+end)
+
+test('accepts a hostname with an underscore', function()
+  accepts('https://dev_box.example.com', 'https://dev_box.example.com', 'https_dev_box.example.com_')
 end)

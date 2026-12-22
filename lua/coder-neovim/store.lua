@@ -7,7 +7,7 @@ local M = {}
 local state = { selected = '', draft = '', draft_host = nil }
 
 local function assert_host(safe_host)
-  if type(safe_host) ~= 'string' or not safe_host:match('^[%w%.:%-]+$') or safe_host:find('%.%.', 1, true) then
+  if type(safe_host) ~= 'string' or not safe_host:match('^[%w_%.:%-]+$') or safe_host:find('%.%.', 1, true) then
     error('This deployment cannot be stored.', 0)
   end
 end

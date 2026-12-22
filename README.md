@@ -12,7 +12,7 @@ Neovim 0.12 or newer. `curl` and `gpg` on your `PATH`. Coder 2.29.0 or newer. ma
 
 ```lua
 vim.pack.add({
-  { src = 'https://github.com/digi-lab-io/orca-neovim', version = 'v0.1.0' },
+  { src = 'https://github.com/digi-lab-io/orca-neovim', version = 'v0.1.1' },
 })
 ```
 

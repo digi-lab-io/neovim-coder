@@ -1,9 +1,9 @@
 local M = {}
 
 -- Percent-encoding is rejected on purpose. The host is later written into an SSH config path.
-local URL_CHARS = '^[][%w%-%.~:/@!*+,=]+$'
-local HOST_CHARS = '^[%w%.%-]+$'
-local SAFE_CHARS = '^[%w%.:%-]+$'
+local URL_CHARS = '^[][%w_%-%.~:/@!*+,=]+$'
+local HOST_CHARS = '^[%w_%.%-]+$'
+local SAFE_CHARS = '^[%w_%.:%-]+$'
 
 local WINDOWS_DEVICE = {
   con = true, prn = true, aux = true, nul = true,

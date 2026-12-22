@@ -31,7 +31,7 @@ end
 
 local function curl_config(url, opts)
   if url:find('[\r\n%z"]') then error('Refusing to request that URL.', 0) end
-  local lines = { 'url = "' .. url .. '"', 'user-agent = "coder-neovim/0.1.0"' }
+  local lines = { 'url = "' .. url .. '"', 'user-agent = "coder-neovim/0.1.1"' }
   for key, value in pairs(opts.headers or {}) do
     if type(key) ~= 'string' or type(value) ~= 'string' then
       error('Refusing to send that header.', 0)

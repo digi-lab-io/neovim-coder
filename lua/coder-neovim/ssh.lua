@@ -3,7 +3,7 @@ local url = require('coder-neovim.url')
 
 local M = {}
 
-local ALIAS = '^[%w%.:%-]+$'
+local ALIAS = '^[%w_%.:%-]+$'
 
 local function fail(message)
   error(message, 0)
