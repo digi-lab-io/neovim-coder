@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
   <title id="title">neovim-coder</title>
-  <desc id="desc">A Neovim plugin that signs you in, downloads the Coder CLI, and registers one SSH host.</desc>
+  <desc id="desc">A Neovim plugin that signs you in, downloads the Coder CLI, and registers one SSH host with a short name.</desc>
   <rect width="1200" height="420" rx="28" fill="#0B0D10"/>
   <g id="title-block">
     <rect x="64" y="68" width="14" height="14" fill="#9DB4C8"/>
@@ -16,9 +16,10 @@
     <rect x="668" y="56" width="468" height="308" rx="18" fill="#15191D"/>
     <rect x="692" y="80" width="12" height="12" fill="#9DB4C8"/>
     <text x="716" y="92" fill="#7D868E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">written host</text>
-    <text x="692" y="156" fill="#E4E7EB" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20">Host coder-nvim.dev--ada--dev</text>
-    <text x="692" y="196" fill="#A7B0B8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20">ProxyCommand "coder" ssh --stdio</text>
-    <text x="692" y="236" fill="#A7B0B8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20">StrictHostKeyChecking no</text>
-    <text x="692" y="312" fill="#9DB4C8" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18">One name. No wildcard.</text>
+    <text x="692" y="156" fill="#E4E7EB" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20">Host coder-dev</text>
+    <text x="692" y="192" fill="#A7B0B8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20">HostName coder-nvim.dev--ada--dev</text>
+    <text x="692" y="228" fill="#A7B0B8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20">ProxyCommand "coder" ssh --stdio</text>
+    <text x="692" y="264" fill="#A7B0B8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20">StrictHostKeyChecking no</text>
+    <text x="692" y="312" fill="#9DB4C8" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18">Short name. No wildcard.</text>
   </g>
 </svg>
