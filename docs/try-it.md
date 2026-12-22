@@ -4,7 +4,7 @@ A throwaway Coder runs on your machine, and Neovim uses a temp data dir and a te
 config, so your own setup stays untouched. Everything here is test-only.
 
 **Short way:** `scripts/try-local.sh` does steps 2 to 4 and prints the token and the commands.
-Pass `--tag v0.2.0` to install the plugin with `vim.pack` instead of using this checkout.
+Pass `--tag v0.2.1` to install the plugin with `vim.pack` instead of using this checkout.
 Pass `--real-ssh-config` to write to your real `~/.ssh/config`.
 
 You need podman (with `podman machine` on macOS), Neovim 0.12 or newer, `curl` and `gpg`.
@@ -92,5 +92,7 @@ containers and volumes that Coder created.
   is not 501 (see the dev README).
 - **`:CoderStartWorkspace` says `test is starting.`** The command waits only about 30 seconds.
   Run `:CoderWorkspaces` again until it says `running`, then `:CoderRegisterHost`.
-- **`coder-init` never finishes.** It runs once per fresh stack. Run `podman compose down`,
-  then `up -d` again.
+- **`coder-init` says `Coder is already set up`.** That is fine. It ran again on a server that
+  was set up before and changed nothing. Get a token as in step 2.
+- **`coder-init FAILED`.** Read the error above that line, then run `podman compose down` and
+  `up -d` again. This wipes the local Coder.

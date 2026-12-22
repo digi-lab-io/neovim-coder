@@ -351,54 +351,83 @@ test('stores the session token in a mode 0600 file and keeps it out of the deplo
   end)
 end)
 
-test('sign-out deletes the CLI config directory when the binary is already gone', function()
+local function signed_in(root)
+  store.reset()
+  store.add(root, { url = 'https://dev.coder.com', safe_host = 'dev.coder.com' })
+  store.set_username(root, 'dev.coder.com', 'ada')
+  store.write_token(root, 'dev.coder.com', 'pasted-token')
+  local bin_paths = paths.deployment(root, 'dev.coder.com', bin_name())
+  fs.mkdir_p(bin_paths.config_dir, 448)
+  fs.write(bin_paths.config_dir .. '/session', 'pasted-token')
+  return bin_paths
+end
+
+--- A fetch that records each call and answers with `answer`: a status, 'unreachable' or 'timeout'.
+local function logout_server(answer, calls)
+  return function(url, opts)
+    calls[#calls + 1] = { url = url, method = opts.method, token = opts.token, max_time = opts.max_time }
+    if answer == 'unreachable' then error('Could not reach the Coder deployment. connection refused', 0) end
+    if answer == 'timeout' then error('timeout', 0) end
+    return { status = answer, body = '' }
+  end
+end
+
+for _, case in ipairs({
+  { answer = 200, ended = true },
+  { answer = 401, ended = true },
+  { answer = 'unreachable', ended = false, reason = 'it could not be reached' },
+  { answer = 'timeout', ended = false, reason = 'no answer within 5 seconds' },
+  { answer = 503, ended = false, reason = 'the server answered 503' },
+}) do
+  test('sign-out ends the session on the server first (' .. tostring(case.answer) .. ') and always clears local data', function()
+    with_dir(function(root)
+      local bin_paths = signed_in(root)
+      -- No CLI binary: ending the session does not need it.
+      assert_true(not fs.exists(bin_paths.binary))
+      local calls = {}
+      local warning = cli.forget({
+        root = root,
+        safe_host = 'dev.coder.com',
+        url = 'https://dev.coder.com',
+        fetch = logout_server(case.answer, calls),
+      })
+      assert_eq(#calls, 1)
+      assert_eq(calls[1].url, 'https://dev.coder.com/api/v2/users/logout')
+      assert_eq(calls[1].method, 'POST')
+      assert_eq(calls[1].token, 'pasted-token')
+      assert_eq(calls[1].max_time, 5)
+      assert_true(not fs.exists(bin_paths.config_dir))
+      assert_eq(store.read_token(root, 'dev.coder.com'), nil)
+      if case.ended then
+        assert_eq(warning, nil)
+      else
+        assert_find(warning, case.reason)
+        assert_find(warning, 'stays valid on the server until it expires')
+        assert_absent(warning, 'pasted-token')
+      end
+      store.reset()
+    end)
+  end)
+end
+
+test('ending a session sends the token only to the deployment origin and nothing without a token', function()
   with_dir(function(root)
     store.reset()
     store.add(root, { url = 'https://dev.coder.com', safe_host = 'dev.coder.com' })
-    store.set_username(root, 'dev.coder.com', 'ada')
-    store.write_token(root, 'dev.coder.com', 'pasted-token')
-    local bin_paths = paths.deployment(root, 'dev.coder.com', bin_name())
-    fs.mkdir_p(bin_paths.config_dir, 448)
-    fs.write(bin_paths.config_dir .. '/session', 'pasted-token')
-    local called = false
-    local warning = cli.forget({
-      root = root,
-      safe_host = 'dev.coder.com',
-      run = function()
-        called = true
-        error('logout should not run')
-      end,
+    local calls = {}
+    local warning = cli.end_server_session({
+      root = root, safe_host = 'dev.coder.com', url = 'https://dev.coder.com', fetch = logout_server(200, calls),
     })
     assert_eq(warning, nil)
-    assert_true(not called)
-    assert_true(not fs.exists(bin_paths.config_dir))
-    assert_eq(store.read_token(root, 'dev.coder.com'), nil)
-    assert_absent(fs.read(root .. '/deployments.json'), 'pasted-token')
-    store.reset()
-  end)
-end)
-
-test('sign-out deletes the CLI config directory when logout throws', function()
-  with_dir(function(root)
-    store.reset()
-    store.add(root, { url = 'https://dev.coder.com', safe_host = 'dev.coder.com' })
+    assert_eq(#calls, 0)
     store.write_token(root, 'dev.coder.com', 'pasted-token')
-    local bin_paths = paths.deployment(root, 'dev.coder.com', bin_name())
-    fs.mkdir_p(bin_paths.config_dir, 448)
-    fs.mkdir_p(fs.dirname(bin_paths.binary), 448)
-    fs.write(bin_paths.config_dir .. '/session', 'pasted-token')
-    fs.write(bin_paths.binary, 'not-a-binary\n')
-    local warning = cli.forget({
-      root = root,
-      safe_host = 'dev.coder.com',
-      run = function()
-        error({ stderr = 'logout failed pasted-token' })
-      end,
+    local api = require('coder-neovim.api')
+    local seen = {}
+    api.request('https://elsewhere.example/api/v2/users/logout', {
+      origin = 'https://dev.coder.com', token = 'pasted-token', method = 'POST',
+      fetch = function(url, opts) seen[#seen + 1] = opts.token; return { status = 200, body = '' } end,
     })
-    assert_find(warning, 'signed in')
-    assert_absent(warning, 'pasted-token')
-    assert_true(not fs.exists(bin_paths.config_dir))
-    assert_eq(store.read_token(root, 'dev.coder.com'), nil)
+    assert_eq(seen[1], nil)
     store.reset()
   end)
 end)
@@ -464,5 +493,5 @@ test('api responses from another origin do not receive the deployment token head
     end,
   })
   assert_eq(seen.token, nil)
-  assert_eq(seen.headers['User-Agent'], 'coder-neovim/0.2.0')
+  assert_eq(seen.headers['User-Agent'], 'coder-neovim/0.2.1')
 end)

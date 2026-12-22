@@ -3,7 +3,7 @@
 # TEST ONLY: the admin login below is the public test account from that README.
 #
 #   scripts/try-local.sh                  # plugin from this checkout, temp SSH config
-#   scripts/try-local.sh --tag v0.2.0     # plugin installed by vim.pack at that tag
+#   scripts/try-local.sh --tag v0.2.1     # plugin installed by vim.pack at that tag
 #   scripts/try-local.sh --real-ssh-config
 #   scripts/try-local.sh -- <nvim args>   # extra args for nvim, e.g. --headless -c qa
 #
@@ -49,7 +49,7 @@ if ! curl -fs -m 5 -o /dev/null "$URL/healthz"; then
   if [ "$LOCAL" = 1 ]; then
     echo "Start the local test stack (dev/coder-podman/README.md):" >&2
     echo "  cd '$ROOT/dev/coder-podman' && podman compose up -d" >&2
-    echo "  podman compose logs -f coder-init   # wait for the token line, ~3 min the first time" >&2
+    echo "  podman compose logs -f coder-init   # wait until it exits, ~3 min the first time" >&2
   fi
   exit 1
 fi

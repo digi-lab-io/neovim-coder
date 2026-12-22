@@ -12,14 +12,14 @@ Neovim 0.12 or newer. `curl` and `gpg` on your `PATH`. Coder 2.29.0 or newer. ma
 
 ```lua
 vim.pack.add({
-  { src = 'https://github.com/digi-lab-io/neovim-coder', version = 'v0.2.0' },
+  { src = 'https://github.com/digi-lab-io/neovim-coder', version = 'v0.2.1' },
 })
 ```
 
 The repository is https://github.com/digi-lab-io/neovim-coder. The plugin registers its commands when Neovim starts. It does not contact a deployment until you run a command.
 
 1. Run `:CoderAddDeployment` and add the deployment URL, for example `https://coder.example.com`.
-2. Run `:CoderSignIn`. It opens `{deployment}/cli-auth` and asks you to paste the session token. The prompt does not echo. Neovim stores it in `stdpath('data')/coder-neovim/tokens/<host>`.
+2. Run `:CoderSignIn`. It opens `{deployment}/cli-auth` and asks you to paste the session token. The prompt does not echo. Neovim stores it in `stdpath('data')/coder-neovim/tokens/<host>`. `:CoderRegisterHost` also signs the downloaded CLI in, which keeps a copy (see below).
 3. Start the workspace with `:CoderStartWorkspace` if it is stopped, then run `:CoderRegisterHost`.
 4. Connect with `ssh` and the host name the command prints.
 
@@ -27,7 +27,9 @@ To try it against a throwaway local Coder, run [`scripts/try-local.sh`](scripts/
 
 Add another URL when you use more than one deployment. Each deployment keeps its own session. With more than one saved deployment, a command asks you to pick one with `vim.ui.select`.
 
-`:CoderWorkspaces` lists workspaces. `:CoderSignOut` deletes the saved token and that deployment's CLI config directory. `:CoderRemoveDeployment` removes the deployment, its token, its CLI files, and its SSH host block.
+`:CoderWorkspaces` lists workspaces. `:CoderSignOut` and `:CoderRemoveDeployment` first end the session on the Coder server, then delete what is on this computer: `:CoderSignOut` the saved token and that deployment's CLI config directory with the CLI's copy of the token; `:CoderRemoveDeployment` the deployment, its token, its CLI files (the CLI's copy included), and its SSH host block.
+
+Ending the session calls `POST /api/v2/users/logout` on your deployment, which deletes exactly this token on the server. It needs no CLI. An already invalid token counts as signed out. If the server cannot be reached within 5 seconds or refuses, the local data is still deleted and Neovim says that the token stays valid on the server until it expires (7 days with Coder's default token lifetime). Coder's Account → Tokens page does not list this kind of session, so it cannot be revoked there.
 
 ## The host
 
@@ -56,7 +58,12 @@ You can sign in, list workspaces, start a stopped workspace, and register one ru
 
 ## Signature check
 
-The plugin downloads the CLI from your deployment and checks the detached signature with `gpg` against Coder's release key before it runs the binary. The session token stays in `stdpath('data')/coder-neovim/tokens/<host>` with file mode `0600`. The SSH config does not contain it.
+The plugin downloads the CLI from your deployment and checks the detached signature with `gpg` against Coder's release key before it runs the binary. The session token is stored in two places, both with file mode `0600`:
+
+- `stdpath('data')/coder-neovim/tokens/<host>`, written by `:CoderSignIn`.
+- `stdpath('data')/coder-neovim/cli/<host>/session`, in a directory with mode `0700`. `:CoderRegisterHost` runs `coder login --use-token-as-session` so that the SSH `ProxyCommand` can use the CLI, and the CLI keeps this copy.
+
+The SSH config does not contain the token.
 
 The binary is kept under `stdpath('data')/coder-neovim/bin/<host>/`. The check uses the `gpg` program on your `PATH`, in a temporary GnuPG home, and leaves your own GnuPG home alone. A saved version stamp is not proof that those bytes are the release. Neovim waits while the download and the check run.
 

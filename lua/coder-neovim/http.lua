@@ -31,7 +31,7 @@ end
 
 local function curl_config(url, opts)
   if url:find('[\r\n%z"]') then error('Refusing to request that URL.', 0) end
-  local lines = { 'url = "' .. url .. '"', 'user-agent = "coder-neovim/0.2.0"' }
+  local lines = { 'url = "' .. url .. '"', 'user-agent = "coder-neovim/0.2.1"' }
   for key, value in pairs(opts.headers or {}) do
     if type(key) ~= 'string' or type(value) ~= 'string' then
       error('Refusing to send that header.', 0)
@@ -82,6 +82,10 @@ local function once(url, opts, lock, hop)
     '--dump-header', header_path,
     '--config', '-',
   }
+  if opts.max_time then
+    argv[#argv + 1] = '--max-time'
+    argv[#argv + 1] = tostring(opts.max_time)
+  end
   if opts.max_bytes then
     argv[#argv + 1] = '--max-filesize'
     argv[#argv + 1] = tostring(opts.max_bytes)
@@ -99,6 +103,8 @@ local function once(url, opts, lock, hop)
   fs.rm_rf(dir)
   if code ~= 0 then
     local secret = opts.token or ''
+    -- curl exit 28: --max-time ran out.
+    if code == 28 then error('timeout', 0) end
     error(redact.redact_truncate('Could not reach the Coder deployment. ' .. (err or ''), secret, 400), 0)
   end
   local status, location = status_and_location(headers)

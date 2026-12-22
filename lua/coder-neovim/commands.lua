@@ -125,7 +125,7 @@ function M.sign_out()
   with_deployment(function(deployment)
     local answer = vim.fn.confirm('Sign out of ' .. deployment.url .. '?', '&Yes\n&No', 2)
     if answer ~= 1 then return end
-    local ok, warning = pcall(cli.forget, { root = root(), safe_host = deployment.safe_host })
+    local ok, warning = pcall(cli.forget, { root = root(), safe_host = deployment.safe_host, url = deployment.url })
     if not ok then
       fail(warning)
       return
@@ -260,6 +260,8 @@ function M.remove_deployment()
   with_deployment(function(deployment)
     local answer = vim.fn.confirm('Remove ' .. deployment.url .. '?', '&Yes\n&No', 2)
     if answer ~= 1 then return end
+    -- End the session on the server first; local data goes either way.
+    local _, warning = pcall(cli.end_server_session, { root = root(), safe_host = deployment.safe_host, url = deployment.url })
     local prefix = 'coder-nvim.' .. deployment.safe_host .. '--'
     local stripped = pcall(ssh.strip_hosts, paths.ssh_config_path(), prefix)
     local bin_paths = paths.deployment(root(), deployment.safe_host, require('coder-neovim.platform').binary_name())
@@ -270,6 +272,7 @@ function M.remove_deployment()
       fail(err)
       return
     end
+    if type(warning) == 'string' then notify(warning, nil, true) end
     if not stripped then
       notify('The deployment was removed, but its SSH host block is still in the SSH config.', nil, true)
       return

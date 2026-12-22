@@ -70,14 +70,6 @@ function M.login(opts)
   end
 end
 
-function M.logout(opts)
-  local run = opts.run or default_run
-  local ok, result = pcall(run, opts.bin, {
-    '--global-config', opts.config_dir, 'logout', '--yes',
-  }, M.base_env(opts.environ or M.current_env()))
-  if not ok then error(detail_of(result), 0) end
-end
-
 function M.etag(bytes)
   local hex = sha1.hex(bytes)
   if not hex then return nil end
@@ -243,25 +235,29 @@ function M.ensure(opts)
   return bin_paths
 end
 
+--- Ends the stored session on the server, if there is one. Returns a warning, or nil when it
+--- ended or was already invalid. `opts`: root, safe_host, url, and fetch for tests.
+function M.end_server_session(opts)
+  local store = require('coder-neovim.store')
+  local token = store.read_token(opts.root, opts.safe_host)
+  if not token then return nil end
+  local ended, reason = api.end_session(opts.url, token, { fetch = opts.fetch })
+  token = nil
+  if ended then return nil end
+  local host = opts.url:match('^https?://([^/]+)') or opts.safe_host
+  return api.session_left_open(host, reason)
+end
+
+--- Sign out: end the session on the server first, then always delete the saved token and the
+--- CLI config directory with the CLI's copy, even when the server could not be reached.
 function M.forget(opts)
   local store = require('coder-neovim.store')
+  local warning = M.end_server_session(opts)
   store.delete_token(opts.root, opts.safe_host)
   store.set_username(opts.root, opts.safe_host, '')
   local bin_paths = paths.deployment(opts.root, opts.safe_host, platform.binary_name())
-  local warning = nil
-  if fs.exists(bin_paths.binary) then
-    local ok = pcall(M.logout, {
-      bin = bin_paths.binary,
-      config_dir = bin_paths.config_dir,
-      run = opts.run,
-      environ = opts.environ,
-    })
-    if not ok then
-      warning = 'The saved session was removed. The CLI may still be signed in on this computer.'
-    end
-  end
   if not fs.rm_rf(bin_paths.config_dir) then
-    warning = warning or 'The saved session was removed. The CLI may still be signed in on this computer.'
+    warning = warning or 'Signed out, but the CLI config directory with its copy of the token could not be removed.'
   end
   return warning
 end

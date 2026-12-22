@@ -27,7 +27,7 @@ The repository is https://github.com/digi-lab-io/neovim-coder.
 
 >lua
     vim.pack.add({
-      { src = 'https://github.com/digi-lab-io/neovim-coder', version = 'v0.2.0' },
+      { src = 'https://github.com/digi-lab-io/neovim-coder', version = 'v0.2.1' },
     })
 <
 
@@ -44,18 +44,29 @@ Add another URL when you use more than one deployment. Each deployment
 keeps its own session. With more than one saved deployment, a command
 asks you to pick one.
 
-:CoderWorkspaces lists workspaces. :CoderSignOut deletes the saved token
-and that deployment's CLI config directory. The directory is removed when
-the binary is already gone, and when logout fails. :CoderRemoveDeployment
-removes the deployment, its token, its CLI files, and its SSH host block.
+:CoderWorkspaces lists workspaces. :CoderSignOut and :CoderRemoveDeployment
+first end the session on the Coder server, then delete what is on this
+computer, see |coder-sign-out|.
+
+                                                              *coder-sign-out*
+Ending the session calls POST /api/v2/users/logout on your deployment, which
+deletes exactly this token on the server. It needs no CLI. An already invalid
+token counts as signed out. If the server cannot be reached within 5 seconds
+or refuses, the local data is still deleted and Neovim says that the token
+stays valid on the server until it expires (7 days with Coder's default
+token lifetime). Coder's Account -> Tokens page does not list this kind of
+session, so it cannot be revoked there.
 
                                                                  *coder-token*
-The token is stored at: >
+The token is stored in two places, both with file mode 0600: >
     stdpath('data')/coder-neovim/tokens/<host>
+    stdpath('data')/coder-neovim/cli/<host>/session
 <
-The file mode is 0600. Changing the selected deployment clears a token you
-have typed and not saved. The SSH config, logs, and error text leave the
-token out.
+:CoderSignIn writes the first. :CoderRegisterHost runs
+coder login --use-token-as-session so the SSH ProxyCommand can use the
+CLI, and the CLI keeps the second, in a directory with mode 0700.
+Changing the selected deployment clears a token you have typed and not
+saved. The SSH config, logs, and error text leave the token out.
 
                                                               *coder-commands*
                                                          *:CoderAddDeployment*
@@ -66,9 +77,11 @@ token out.
                         token. The prompt does not echo.
 
                                                               *:CoderSignOut*
-:CoderSignOut           Delete the saved token and that deployment's CLI
-                        config directory. The directory is removed when the
-                        binary is already gone, and when logout fails.
+:CoderSignOut           End the session on the server, then delete the
+                        saved token and that deployment's CLI config
+                        directory with the CLI's copy of the token, also
+                        when the server could not be reached.
+                        See |coder-sign-out|.
 
                                                            *:CoderWorkspaces*
 :CoderWorkspaces        List workspaces on the selected deployment.
@@ -81,8 +94,10 @@ token out.
                         stopped workspace is left stopped.
 
                                                     *:CoderRemoveDeployment*
-:CoderRemoveDeployment  Remove a deployment, its token, its CLI files, and
-                        its SSH host block.
+:CoderRemoveDeployment  End the session on the server, then remove a
+                        deployment, its token, its CLI files (the CLI's
+                        copy of the token included), and its SSH host
+                        block. See |coder-sign-out|.
 
 ==============================================================================
 2. The host                                           *coder-host* *coder-ssh*
@@ -130,8 +145,10 @@ before it runs the binary. The binary lives under: >
 A version stamp on its own is not proof. A failed check deletes that
 binary and its marker.
 
-The session token stays in stdpath('data')/coder-neovim/tokens/{host}
-with file mode 0600. The SSH config does not contain it. gpg runs in a
+The session token is stored in stdpath('data')/coder-neovim/tokens/{host}
+and, for the CLI, in stdpath('data')/coder-neovim/cli/{host}/session, both
+with file mode 0600 (see |coder-token|). The SSH config does not contain
+it. gpg runs in a
 temporary GnuPG home and leaves your own GnuPG home alone. Neovim waits
 during the download and the check. This project is Apache-2.0.
 
