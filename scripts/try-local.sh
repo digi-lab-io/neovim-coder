@@ -1,9 +1,9 @@
 #!/bin/sh
-# Try orca-neovim against the throwaway local Coder from orca-coder's dev/coder-podman.
+# Try neovim-coder against the throwaway local Coder from orca-coder's dev/coder-podman.
 # TEST ONLY: the admin login below is the public test account from that README.
 #
 #   scripts/try-local.sh                  # plugin from this checkout, temp SSH config
-#   scripts/try-local.sh --tag v0.1.1     # plugin installed by vim.pack at that tag
+#   scripts/try-local.sh --tag v0.2.0     # plugin installed by vim.pack at that tag
 #   scripts/try-local.sh --real-ssh-config
 #   scripts/try-local.sh -- <nvim args>   # extra args for nvim, e.g. --headless -c qa
 #
@@ -78,7 +78,7 @@ fi
 
 if [ -n "$TAG" ]; then
   WHEN=-c   # vim.pack.add after startup, so it sources the plugin itself
-  LOAD="lua vim.pack.add({ { src = 'https://github.com/digi-lab-io/orca-neovim', version = '$TAG' } }, { confirm = false })"
+  LOAD="lua vim.pack.add({ { src = 'https://github.com/digi-lab-io/neovim-coder', version = '$TAG' } }, { confirm = false })"
   FROM="vim.pack, tag $TAG"
 else
   WHEN=--cmd

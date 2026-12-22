@@ -464,5 +464,5 @@ test('api responses from another origin do not receive the deployment token head
     end,
   })
   assert_eq(seen.token, nil)
-  assert_eq(seen.headers['User-Agent'], 'coder-neovim/0.1.1')
+  assert_eq(seen.headers['User-Agent'], 'coder-neovim/0.2.0')
 end)

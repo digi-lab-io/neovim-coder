@@ -2,7 +2,7 @@
 
 Author: Digital Lab Austria GmbH
 License: Apache-2.0 (see LICENSE and NOTICE)
-https://github.com/digi-lab-io/orca-neovim
+https://github.com/digi-lab-io/neovim-coder
 
 ==============================================================================
 CONTENTS                                                      *coder-contents*
@@ -15,7 +15,7 @@ CONTENTS                                                      *coder-contents*
 ==============================================================================
 1. Start                                    *coder-start* *coder-introduction*
 
-orca-neovim downloads the Coder CLI that matches your deployment and
+neovim-coder downloads the Coder CLI that matches your deployment and
 registers one SSH host. Commands use the Neovim command line and
 |vim.ui.select|. The plugin does not contact a deployment until you run a
 command.
@@ -23,11 +23,11 @@ command.
 Neovim 0.12 or newer. curl and gpg on PATH. Coder 2.29.0 or newer.
 macOS, Linux, and Windows.
 
-The repository is https://github.com/digi-lab-io/orca-neovim.
+The repository is https://github.com/digi-lab-io/neovim-coder.
 
 >lua
     vim.pack.add({
-      { src = 'https://github.com/digi-lab-io/orca-neovim', version = 'v0.1.1' },
+      { src = 'https://github.com/digi-lab-io/neovim-coder', version = 'v0.2.0' },
     })
 <
 

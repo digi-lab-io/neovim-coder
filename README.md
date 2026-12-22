@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/readme/hero.svg" width="100%" alt="orca-neovim. Sign in from Neovim. The plugin downloads the CLI and registers one SSH host.">
+  <img src="./assets/readme/hero.svg" width="100%" alt="neovim-coder. Sign in from Neovim. The plugin downloads the CLI and registers one SSH host.">
 </p>
 
 <p align="center">
@@ -12,11 +12,11 @@ Neovim 0.12 or newer. `curl` and `gpg` on your `PATH`. Coder 2.29.0 or newer. ma
 
 ```lua
 vim.pack.add({
-  { src = 'https://github.com/digi-lab-io/orca-neovim', version = 'v0.1.1' },
+  { src = 'https://github.com/digi-lab-io/neovim-coder', version = 'v0.2.0' },
 })
 ```
 
-The repository is https://github.com/digi-lab-io/orca-neovim. The plugin registers its commands when Neovim starts. It does not contact a deployment until you run a command.
+The repository is https://github.com/digi-lab-io/neovim-coder. The plugin registers its commands when Neovim starts. It does not contact a deployment until you run a command.
 
 1. Run `:CoderAddDeployment` and add the deployment URL, for example `https://coder.example.com`.
 2. Run `:CoderSignIn`. It opens `{deployment}/cli-auth` and asks you to paste the session token. The prompt does not echo. Neovim stores it in `stdpath('data')/coder-neovim/tokens/<host>`.

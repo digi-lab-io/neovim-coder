@@ -10,7 +10,7 @@ Since this run, the `Host` name is short (`coder-test`); `HostName` and the Prox
 ## Install from the tag
 
 `vim.pack.add` at tag **v0.1.0** (rev `5548aa3`) installed cleanly in a clean temp XDG dir,
-into `$XDG_DATA_HOME/nvim/site/pack/core/opt/orca-neovim`. The commands were registered
+into `$XDG_DATA_HOME/nvim/site/pack/core/opt/neovim-coder`. The commands were registered
 (`:CoderSignIn` exists).
 
 v0.1.0 cannot add this deployment. `:CoderAddDeployment` with `http://localhost:3000` fails
@@ -85,5 +85,5 @@ ssh -F $T/ssh_config coder-nvim.http_localhost_3000--admin--test 'echo SSH_OK'
 ```
 
 To test the tag instead of the checkout, replace `--cmd "set rtp^=$PWD"` with
-`-c "lua vim.pack.add({ { src = 'https://github.com/digi-lab-io/orca-neovim', version = 'v0.1.0' } }, { confirm = false })"`
+`-c "lua vim.pack.add({ { src = 'https://github.com/digi-lab-io/neovim-coder', version = 'v0.1.0' } }, { confirm = false })"`
 (placed before `luafile`).

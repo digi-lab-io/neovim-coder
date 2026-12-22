@@ -4,7 +4,7 @@ local redact = require('coder-neovim.redact')
 
 local M = {}
 
-local USER_AGENT = 'coder-neovim/0.1.1'
+local USER_AGENT = 'coder-neovim/0.2.0'
 
 function M.request(url, opts)
   opts = opts or {}

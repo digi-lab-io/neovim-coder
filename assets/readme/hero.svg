@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
-  <title id="title">orca-neovim</title>
+  <title id="title">neovim-coder</title>
   <desc id="desc">A Neovim plugin that signs you in, downloads the Coder CLI, and registers one SSH host.</desc>
   <rect width="1200" height="420" rx="28" fill="#0B0D10"/>
   <g id="title-block">
     <rect x="64" y="68" width="14" height="14" fill="#9DB4C8"/>
     <text x="90" y="81" fill="#7D868E" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18">Neovim plugin</text>
-    <text x="64" y="168" fill="#E4E7EB" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="72" font-weight="650">orca-neovim</text>
+    <text x="64" y="168" fill="#E4E7EB" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="72" font-weight="650">neovim-coder</text>
     <rect x="556" y="96" width="28" height="28" fill="#9DB4C8"/>
     <text x="64" y="230" fill="#E4E7EB" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="26">Sign in from Neovim.</text>
     <text x="64" y="268" fill="#A7B0B8" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="26">The plugin downloads the CLI</text>
