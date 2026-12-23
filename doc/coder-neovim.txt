@@ -27,7 +27,7 @@ The repository is https://github.com/digi-lab-io/neovim-coder.
 
 >lua
     vim.pack.add({
-      { src = 'https://github.com/digi-lab-io/neovim-coder', version = 'v0.2.1' },
+      { src = 'https://github.com/digi-lab-io/neovim-coder', version = 'v0.2.2' },
     })
 <
 

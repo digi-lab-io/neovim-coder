@@ -3,7 +3,7 @@
 # TEST ONLY: the admin login below is the public test account from that README.
 #
 #   scripts/try-local.sh                  # plugin from this checkout, temp SSH config
-#   scripts/try-local.sh --tag v0.2.1     # plugin installed by vim.pack at that tag
+#   scripts/try-local.sh --tag v0.2.2     # plugin installed by vim.pack at that tag
 #   scripts/try-local.sh --real-ssh-config
 #   scripts/try-local.sh -- <nvim args>   # extra args for nvim, e.g. --headless -c qa
 #

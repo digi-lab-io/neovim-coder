@@ -493,5 +493,29 @@ test('api responses from another origin do not receive the deployment token head
     end,
   })
   assert_eq(seen.token, nil)
-  assert_eq(seen.headers['User-Agent'], 'coder-neovim/0.2.1')
+  assert_eq(seen.headers['User-Agent'], 'coder-neovim/0.2.2')
+end)
+
+test('file modes and folder removal use no shell inside Neovim', function()
+  if not (rawget(_G, 'vim') and vim.fs and vim.fs.rm) then return end
+  local dir = fs.mktmp('coder-nvim-rm-')
+  local outside = fs.mktmp('coder-nvim-keep-')
+  local execute = os.execute
+  local shell_calls = 0
+  os.execute = function() shell_calls = shell_calls + 1 end
+  local ok, err = xpcall(function()
+    fs.write(outside, 'keep', 384)
+    fs.mkdir_p(dir .. '/sub', 448)
+    fs.write(dir .. '/sub/bin', 'x', 493)
+    assert_eq(fs.mode(dir .. '/sub/bin'), 493)
+    assert_eq(fs.mode(outside), 384)
+    assert(vim.uv.fs_symlink(outside, dir .. '/link'))
+    assert_true(fs.rm_rf(dir))
+    assert_true(not fs.exists(dir))
+    assert_eq(fs.read(outside), 'keep')
+  end, debug.traceback)
+  os.execute = execute
+  fs.rm(outside)
+  if not ok then error(err, 0) end
+  assert_eq(shell_calls, 0)
 end)

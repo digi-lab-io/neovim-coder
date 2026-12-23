@@ -4,7 +4,7 @@ A throwaway Coder runs on your machine, and Neovim uses a temp data dir and a te
 config, so your own setup stays untouched. Everything here is test-only.
 
 **Short way:** `scripts/try-local.sh` does steps 2 to 4 and prints the token and the commands.
-Pass `--tag v0.2.1` to install the plugin with `vim.pack` instead of using this checkout.
+Pass `--tag v0.2.2` to install the plugin with `vim.pack` instead of using this checkout.
 Pass `--real-ssh-config` to write to your real `~/.ssh/config`.
 
 You need podman (with `podman machine` on macOS), Neovim 0.12 or newer, `curl` and `gpg`.

@@ -45,7 +45,7 @@ test('sends the session token only to the deployment origin', function()
     fetch = fetch,
   })
   assert_eq(seen[1].token, 'pasted-token')
-  assert_eq(seen[1].agent, 'coder-neovim/0.2.1')
+  assert_eq(seen[1].agent, 'coder-neovim/0.2.2')
   assert_eq(seen[2].token, nil)
   assert_absent(seen[2].url, 'pasted-token')
 end)

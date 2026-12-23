@@ -183,8 +183,7 @@ function M.chmod(path, mode)
   local lib = uv()
   if lib and lib.fs_chmod then
     lib.fs_chmod(path, mode)
-  end
-  if not M.is_windows() then
+  elseif not M.is_windows() then
     os.execute('chmod ' .. string.format('%o', mode) .. ' ' .. M.quote(path))
   end
 end
@@ -229,6 +228,10 @@ function M.rm_rf(path)
   local home = os.getenv('HOME')
   if home and path == home then return false end
   if not M.exists(path) then return true end
+  local v = rawget(_G, 'vim')
+  if v and v.fs and v.fs.rm then
+    return (pcall(v.fs.rm, path, { recursive = true, force = true }))
+  end
   if M.is_windows() then
     return command_ok(os.execute('rmdir /s /q ' .. M.quote(path)))
   end
